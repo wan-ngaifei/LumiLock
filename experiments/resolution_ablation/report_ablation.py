@@ -1,0 +1,23 @@
+from pathlib import Path
+import os,json,csv
+import numpy as np
+from PIL import Image,ImageDraw,ImageFont
+O=Path(__file__).resolve().parents[1];s=json.loads((O/'results.json').read_text());audit=json.loads((O/'audit.json').read_text());snap=json.loads((O/'checkpoint_snapshot/provenance.json').read_text());rows=[]
+for N in [10,20,40,50,100]:
+ rr=[r for r in s['final'] if r['resolution']==N];assert len(rr)==3
+ rows.append({'resolution':N,'block_pixels':1000//N,'locked_count':sum(r['locked_5deg_5cm'] for r in rr),'view_count':3,'lock_rate':sum(r['locked_5deg_5cm'] for r in rr)/3,'mean_rotation_deg':np.mean([r['target_rotation_deg'] for r in rr]),'mean_translation_m':np.mean([r['target_translation_m'] for r in rr]),'mean_J_seed123':np.mean([r['J'] for r in rr]),'mean_J_seed91':np.mean([r['seed91_J'] for r in rr]),'mean_cross_seed_delta_J':np.mean([r['cross_seed_delta_J'] for r in rr]),'mean_ROI_PSNR_dB':np.mean([r['ROI_PSNR_dB'] for r in rr]),'mean_ROI_MAE':np.mean([r['ROI_MAE'] for r in rr]),'mean_optimization_seconds':np.mean([r['optimization_seconds'] for r in rr]),'optical_search_queries_per_view':17})
+with (O/'summary.csv').open('x',newline='') as f:w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
+os.environ['MPLCONFIGDIR']=str(O/'code/.cache/matplotlib');import matplotlib
+matplotlib.use('Agg');import matplotlib.pyplot as plt
+plt.rcParams.update({'pdf.fonttype':42,'axes.spines.top':False,'axes.spines.right':False});fig,axs=plt.subplots(1,3,figsize=(13,3.8));xx=[r['resolution'] for r in rows]
+for ax,key,title in zip(axs,['mean_J_seed123','mean_rotation_deg','mean_cross_seed_delta_J'],['Target J (seed123)','Target rotation error (deg)','J(seed123) - J(seed91)']):
+ ax.plot(xx,[r[key] for r in rows],'o-',color='#228833');ax.set_xticks(xx);ax.set_xlabel('Logical resolution N (N x N)');ax.set_title(title);ax.grid(alpha=.25)
+axs[1].axhline(5,ls='--',color='gray');axs[2].axhline(0,ls='--',color='gray');fig.suptitle('Frozen SPNv2 / 120 W / 3 fixed views / 17 queries per case');fig.tight_layout();fig.savefig(O/'resolution_comparison.png',dpi=220);fig.savefig(O/'resolution_comparison.pdf');plt.close(fig)
+view='test_00738';font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',16);grid=Image.new('RGB',(5*400,850),'#151515');draw=ImageDraw.Draw(grid)
+for col,N in enumerate([10,20,40,50,100]):
+ folder=O/'cases'/f'N{N}'/view;r=next(x for x in s['final'] if x['view']==view and x['resolution']==N);grid.paste(Image.open(folder/'best_pattern.png').convert('RGB').resize((400,400),Image.Resampling.NEAREST),(col*400,50));grid.paste(Image.open(folder/'final/optimized.png').convert('RGB').resize((400,400)),(col*400,450));draw.text((col*400+6,6),f"{N}x{N} | J={r['J']:.3f}\nRot={r['target_rotation_deg']:.2f}deg, t={100*r['target_translation_m']:.2f}cm",font=font,fill='white')
+grid.save(O/'pattern_and_render_grid.png')
+best=min(rows,key=lambda r:(-r['lock_rate'],r['mean_J_seed123']));lines=['# SPNv2 逻辑图案分辨率消融','',f"权重快照源：`{snap['source_path']}`；epoch={snap['epoch']}，验证指标：`{json.dumps(snap['validation'])}`。所有15组共用同一快照，之后训练产生的新best不会混入本实验。",'', '固定三视角test_00738/test_00961/test_00621、原共享瞄准点/FOV/相机/v3材质/灯光/投影仪位置。目标为R_gt@Ry(+10°),t_gt，identity旋转误差。功率120W、1000²最近邻、sigma7PSF、8bit量化。逻辑源图每通道严格整数和N*N*255/2；PSF后物理画布不重新强制归一化。无TV，图像高斯噪声sigma0.015。','', '每组10张seed42标定（off/gray/ramp_x/ramp_y/random_0..5；random_5完全留出）+1张seed91灰场锚点+6张seed91候选=17次。6×35步Adam lr0.015，信赖域±38/255，真实最佳锚点回退，每轮100步在线代理拟合、最新样本权重4。几何缓冲复用不计光学预算；15张图案全部冻结后才做seed123最终验收。','', '|N|锁定/3|旋转均值(°)|平移均值(cm)|J123|J123-J91|ROI PSNR(dB)|优化秒/视角|','|---|---:|---:|---:|---:|---:|---:|---:|']
+for r in rows:lines.append(f"|{r['resolution']}|{r['locked_count']}|{r['mean_rotation_deg']:.3f}|{100*r['mean_translation_m']:.3f}|{r['mean_J_seed123']:.3f}|{r['mean_cross_seed_delta_J']:.3f}|{r['mean_ROI_PSNR_dB']:.2f}|{r['mean_optimization_seconds']:.1f}|")
+lines+=['',f"本次按锁定率优先、平均J次优的预定排序，{best['resolution']}×{best['resolution']}综合最好。此判断仅覆盖这3个固定视角与当前权重，不能泛化为所有姿态的最优粒度。跨种子差值为实测描述；仅凭这一次差值不能把退化单独归因于PSF或噪声过拟合，需要更多重复种子才能作因果判断。",'', '优化耗时包含每轮真实候选渲染与在线微调，不含初始标定；并行训练可能影响耗时，因此不将耗时差异单独解释为分辨率的纯计算开销。','', '## 模型与训练保护','',f"checkpoint SHA256前/后：`{audit['snapshot_sha256_before']}` / `{audit['snapshot_sha256_after']}`。",f"state_dict SHA256前/后：`{audit['state_dict_sha256_before']}` / `{audit['state_dict_sha256_after']}`。",'全程eval、参数与BN冻结；仅图像/图案求梯度。训练目录没有实验写入，未发送训练信号、未修改训练配置。源best若因正常训练更新属于合法变化；不要求训练中的源文件hash不变，只审计本实验的只读快照。','', '全部selection查询255次，最终验收15次，几何缓冲单独记录于render_jobs.json。']
+(O/'report.md').write_text('\n'.join(lines),encoding='utf-8');print('RESOLUTION_REPORT_COMPLETE',json.dumps(rows),flush=True)

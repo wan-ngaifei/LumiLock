@@ -1,0 +1,86 @@
+# Environments and caches (at every nesting level)
+.runtime/
+.venv/
+.venv*/
+venv/
+__pycache__/
+*.py[cod]
+.cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Model checkpoints and large 3D / render assets
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.safetensors
+*.blend
+*.blend[0-9]
+*.exr
+*.glb
+*.gltf
+*.obj
+*.fbx
+*.stl
+*.ply
+*.npy
+*.npz
+*.h5
+*.hdf5
+*.zip
+*.tar
+*.tar.gz
+*.7z
+
+# Experimental data and captures
+runs/
+outputs/
+checkpoint_snapshot/
+datasets/
+rendered_datasets/
+data/train/
+data/val/
+data/test/
+assets/metadata/test_labels.json
+*.mp4
+*.gif
+*.avi
+*.mov
+*.png
+*.jpg
+*.jpeg
+*.bmp
+*.webp
+# Small deterministic fixture only; never whitelist full capture directories.
+!hil_physical_pipeline/models/mock_scene.png
+
+# Secrets, OS/editor files
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local historical launchers, machine-specific evidence and publication audits
+/work/
+/publication_audit/
+hil_physical_pipeline/evidence/
+hil_physical_pipeline/TEST_RESULTS.json
+hil_physical_pipeline/environment_windows.txt
+*.log
+*.tmp
+
+# Lightweight JSON manifests and configuration templates remain trackable.

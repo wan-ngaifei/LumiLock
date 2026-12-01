@@ -1,0 +1,16 @@
+{
+  "spnv2_expanded": {
+    "file": "spnv2_expanded_best_ema.pt",
+    "epoch": 54,
+    "sha256": "401708415174ddff4c6f49c72b2838d6b2facf90754ea1739613a833fde0e8be",
+    "validation_success_5deg_5cm": 0.983,
+    "source_artifact": "expanded-24000/SPNv2/validation-best-EMA"
+  },
+  "resnet50_hil_v3": {
+    "file": "resnet50_best_ema.pt",
+    "epoch": 85,
+    "sha256": "8a3ba8ff89b4d7d6562d88fa2c51ab6bd72093fd624d1ca9c8e47a151540ed38",
+    "source_artifact": "HIL-v3/ResNet50/validation-best-EMA"
+  },
+  "distribution": "Weights are external assets; no downloads, credentials or machine paths are embedded."
+}

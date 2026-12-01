@@ -1,0 +1,64 @@
+{
+  "scene_blend": "assets/scenes/hil_v3_clean.blend",
+  "test_root": "assets/metadata",
+  "projector_location": [
+    0.35,
+    -0.15,
+    2.195209264755249
+  ],
+  "fov_deg": 12.0,
+  "power": 120.0,
+  "ray_epsilon_m": 3.54735294117647e-05,
+  "normal_angle_deg": 15,
+  "plane_distance_m": 0.01773676470588235,
+  "min_plane_pixels": 250,
+  "max_neighbor_jump_m": 0.0354735294117647,
+  "initial_min_plane_pixels": 100,
+  "merge_angle_deg": 12,
+  "merge_plane_distance_m": 0.028378823529411762,
+  "merge_point_gap_m": 0.10642058823529411,
+  "checkpoints": {
+    "spnv2": "models/spnv2_expanded_best_ema.pt"
+  },
+  "checkpoint_sha256": {
+    "spnv2": "401708415174ddff4c6f49c72b2838d6b2facf90754ea1739613a833fde0e8be"
+  },
+  "trajectory_seed": 2026120201,
+  "small_keyframes": [
+    0,
+    3,
+    6,
+    9
+  ],
+  "large_keyframes": [
+    0,
+    4,
+    7,
+    11
+  ],
+  "test_labels": "assets/metadata/test_labels.json",
+  "blender_executable": "blender",
+  "candidate_ids": [
+    "test_00000",
+    "test_00001",
+    "test_00002",
+    "test_00003",
+    "test_00004",
+    "test_00005",
+    "test_00006",
+    "test_00007",
+    "test_00008",
+    "test_00009"
+  ],
+  "candidate_limit": 10,
+  "cases": [
+    "small1",
+    "small2",
+    "small3",
+    "large2",
+    "large3"
+  ],
+  "suite_frame_count": 54,
+  "source_aiming_code": null,
+  "saliency_policy": "frozen SPNv2 own-GT input-gradient L2; mask-p99 normalization"
+}

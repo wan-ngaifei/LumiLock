@@ -1,0 +1,34 @@
+{
+  "spnv2": {
+    "source": "outputs/hil_sat_fullso3_spnv2_resnet_matte_v3/stage2_12000_1000_1000/training/spnv2/best_ema.pt",
+    "sha256": "5a1a7b4fb43b0af1662a9247109a3254dc9fc1c45efb37142672f5bfcd09a158",
+    "source_validation": {
+      "n": 1000,
+      "rotation_mean_deg": 4.5526409841477875,
+      "rotation_median_deg": 2.6080485582351685,
+      "translation_mean_m": 0.012804631312756101,
+      "translation_median_m": 0.011045321822166443,
+      "successes": 896,
+      "success_rate": 0.896,
+      "score": 1.1666208230846795,
+      "epoch": 143
+    },
+    "training_complete": true
+  },
+  "resnet50": {
+    "source": "outputs/hil_sat_fullso3_spnv2_resnet_matte_v3/stage2_12000_1000_1000/training/resnet50/best_ema.pt",
+    "sha256": "8a3ba8ff89b4d7d6562d88fa2c51ab6bd72093fd624d1ca9c8e47a151540ed38",
+    "source_validation": {
+      "n": 1000,
+      "rotation_mean_deg": 2.9468558252081274,
+      "rotation_median_deg": 1.2304989099502563,
+      "translation_mean_m": 0.00924098432221217,
+      "translation_median_m": 0.007356651127338409,
+      "successes": 985,
+      "success_rate": 0.985,
+      "score": 0.774190851485869,
+      "epoch": 85
+    },
+    "training_complete": false
+  }
+}
